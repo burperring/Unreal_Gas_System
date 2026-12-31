@@ -77,3 +77,7 @@ DerivedDataCache/*
 .idea
 Plugins
 *.uasset
+
+# Third-party asset packs (only Content/GP is ours)
+/Content/*
+!/Content/GP/
