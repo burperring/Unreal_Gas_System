@@ -50,8 +50,9 @@ public:
 	UFUNCTION(BlueprintCallable)
 	static FClosestActorWithTagResult FindClosestActorWithTag(UObject* WorldContextObject, const FVector& Origin, const FName& Tag, float SearchRange);
 
+	// SourceASC(공격한 쪽)가 만든 데미지 Effect를 TargetASC(맞은 쪽)에 적용한다.
 	UFUNCTION(BlueprintCallable)
-	static FGameplayEffectContextHandle SendSetByCallerEvent(UAbilitySystemComponent*& ASC, const TSubclassOf<UGameplayEffect>& DamageEffect, FGameplayTag DataTag, float Damage);
+	static FGameplayEffectContextHandle SendSetByCallerEvent(UAbilitySystemComponent* SourceASC, UAbilitySystemComponent* TargetASC, const TSubclassOf<UGameplayEffect>& DamageEffect, FGameplayTag DataTag, float Damage);
 	
 	UFUNCTION(BlueprintCallable)
 	static void SendPlayerHitReact(AActor* Target, UPARAM(ref) FGameplayEventData& Payload, UObject* OptionalParticleSystem = nullptr);

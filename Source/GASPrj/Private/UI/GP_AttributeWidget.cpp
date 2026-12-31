@@ -50,6 +50,7 @@ void UGP_AttributeWidget::SpawnDamagedParticle(float NewValue, float OldValue)
 			FVector(1.f),           // Scale
 			true                       // Auto-destroy when finished
 		);
+		if (NumberSystem == nullptr) return;	// 렌더링이 없거나 Niagara가 컬링한 경우 생성되지 않는다.
 
 		FRotator CameraRotator = GetOwningPlayer()->PlayerCameraManager->GetCameraRotation();
 		FVector CameraRightVector = CameraRotator.Quaternion().GetRightVector() * fTextOffset;

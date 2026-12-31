@@ -79,16 +79,20 @@ FClosestActorWithTagResult UGP_AbilitySystemBlueprintLibrary::FindClosestActorWi
 	return Result;
 }
 
-FGameplayEffectContextHandle UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(UAbilitySystemComponent*& ASC,
+FGameplayEffectContextHandle UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(UAbilitySystemComponent* SourceASC, UAbilitySystemComponent* TargetASC,
 	const TSubclassOf<UGameplayEffect>& DamageEffect, FGameplayTag DataTag, float Damage)
 {
-	FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
-	FGameplayEffectSpecHandle SpecHandle = ASC->MakeOutgoingSpec(DamageEffect, 1.f, ContextHandle);
+	if (!IsValid(SourceASC) || !IsValid(TargetASC)) return FGameplayEffectContextHandle();
+
+	// Context의 Instigator는 MakeEffectContext를 호출한 ASC의 소유자가 되므로 반드시 공격한 쪽에서 만들어야 한다.
+	FGameplayEffectContextHandle ContextHandle = SourceASC->MakeEffectContext();
+	FGameplayEffectSpecHandle SpecHandle = SourceASC->MakeOutgoingSpec(DamageEffect, 1.f, ContextHandle);
+	if (!SpecHandle.IsValid()) return ContextHandle;
 
 	// 데미지 이벤트 값을 Gameplay Effect에 전송해서 Attribute를 변경하는 방식
 	// 해당하는 Gameplay Effect가 SetByCaller를 통해 어떤 Tag에 대한 이벤트를 받을지 이벤트 대기
 	UAbilitySystemBlueprintLibrary::AssignTagSetByCallerMagnitude(SpecHandle, DataTag, Damage);
-	ASC->ApplyGameplayEffectSpecToSelf(*SpecHandle.Data.Get());
+	SourceASC->ApplyGameplayEffectSpecToTarget(*SpecHandle.Data.Get(), TargetASC);
 
 	return ContextHandle;
 }

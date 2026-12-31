@@ -124,7 +124,7 @@ void UGP_Secondary::HitBoxOerlapApply()
 		if (!IsValid(ASC)) continue;
 
 		// Send Set By Caller Damage Event
-		UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(ASC, DamageEffect, GPTags::SetByCaller::Player::Secondary, Damage);
+		UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(GetAbilitySystemComponentFromActorInfo(), ASC, DamageEffect, GPTags::SetByCaller::Player::Secondary, Damage);
 	}
 
 	EndAbility(CurrentSpecHandle, CurrentActorInfo, CurrentActivationInfo, true, false);

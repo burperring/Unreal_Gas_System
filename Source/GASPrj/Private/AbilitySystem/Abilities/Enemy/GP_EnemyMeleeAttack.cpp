@@ -50,7 +50,7 @@ void UGP_EnemyMeleeAttack::OnEventReceived(FGameplayEventData Payload)
 	if (!IsValid(ASC)) return;
 
 	// Send Set By Caller Damage Event
-	UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(ASC, DamageEffect, GPTags::SetByCaller::MeleeTraceHit, Damage);
+	UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(GetAbilitySystemComponentFromActorInfo(), ASC, DamageEffect, GPTags::SetByCaller::MeleeTraceHit, Damage);
 
 	// Send Player Hit React
 	UGP_AbilitySystemBlueprintLibrary::SendPlayerHitReact(PC, Payload, ImpactParticles);

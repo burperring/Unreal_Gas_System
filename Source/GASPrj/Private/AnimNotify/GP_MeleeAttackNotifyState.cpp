@@ -9,6 +9,22 @@
 #include "Kismet/KismetMathLibrary.h"
 
 
+void UGP_MeleeAttackNotifyState::NotifyBegin(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+                                             float TotalDuration, const FAnimNotifyEventReference& EventReference)
+{
+	Super::NotifyBegin(MeshComp, Animation, TotalDuration, EventReference);
+
+	HitActorsByMesh.Add(MeshComp);	// 이전 기록이 남아 있으면 비운다.
+}
+
+void UGP_MeleeAttackNotifyState::NotifyEnd(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
+                                           const FAnimNotifyEventReference& EventReference)
+{
+	Super::NotifyEnd(MeshComp, Animation, EventReference);
+
+	HitActorsByMesh.Remove(MeshComp);
+}
+
 void UGP_MeleeAttackNotifyState::NotifyTick(USkeletalMeshComponent* MeshComp, UAnimSequenceBase* Animation,
                                             float FrameDeltaTime, const FAnimNotifyEventReference& EventReference)
 {
@@ -70,18 +86,25 @@ TArray<FHitResult> UGP_MeleeAttackNotifyState::PerformSphereTrace(USkeletalMeshC
 	return OutHits;
 }
 
-void UGP_MeleeAttackNotifyState::SendEventsToActors(USkeletalMeshComponent* MeshComp, const TArray<FHitResult>& Hits) const
+void UGP_MeleeAttackNotifyState::SendEventsToActors(USkeletalMeshComponent* MeshComp, const TArray<FHitResult>& Hits)
 {
+	UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(MeshComp->GetOwner());
+	if (!IsValid(SourceASC)) return;
+
+	TSet<TWeakObjectPtr<AActor>>& HitActors = HitActorsByMesh.FindOrAdd(MeshComp);
+
 	for (const FHitResult& Hit : Hits)
 	{
 		AGP_PlayerCharacter* PC = Cast<AGP_PlayerCharacter>(Hit.GetActor());
 		if (PC == nullptr) continue;
 		if (!PC->IsAlive()) continue;
+		if (!IsValid(PC->GetAbilitySystemComponent())) continue;
 
-		UAbilitySystemComponent* ASC = PC->GetAbilitySystemComponent();
-		if (!IsValid(ASC)) continue;
+		bool bAlreadyHit = false;
+		HitActors.Add(PC, &bAlreadyHit);
+		if (bAlreadyHit) continue;
 
-		FGameplayEffectContextHandle ContextHandle = ASC->MakeEffectContext();
+		FGameplayEffectContextHandle ContextHandle = SourceASC->MakeEffectContext();
 		ContextHandle.AddHitResult(Hit);
 		
 		FGameplayEventData Payload;
