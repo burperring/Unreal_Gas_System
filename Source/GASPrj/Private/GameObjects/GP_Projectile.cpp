@@ -51,9 +51,17 @@ void AGP_Projectile::NotifyActorBeginOverlap(AActor* OtherActor)
 	UAbilitySystemComponent* ASC = PC->GetAbilitySystemComponent();
 	if (!IsValid(ASC) || !HasAuthority()) return;
 
+	// 투사체를 쏜 캐릭터(Owner)가 데미지의 가해자가 된다.
+	UAbilitySystemComponent* SourceASC = UAbilitySystemBlueprintLibrary::GetAbilitySystemComponent(GetOwner());
+	if (!IsValid(SourceASC))
+	{
+		Destroy();	// 날아가는 동안 쏜 캐릭터가 사라진 경우
+		return;
+	}
+
 	// Send Set By Caller Damage Event
 	FGameplayEffectContextHandle ContextHandle{
-		UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(ASC, DamageEffect, GPTags::SetByCaller::Projectile, Damage)};
+		UGP_AbilitySystemBlueprintLibrary::SendSetByCallerEvent(SourceASC, ASC, DamageEffect, GPTags::SetByCaller::Projectile, Damage)};
 
 	// Send Player Hit React
 	FGameplayEventData Payload;
